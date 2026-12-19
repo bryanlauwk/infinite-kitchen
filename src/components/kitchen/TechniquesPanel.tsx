@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { tools } from '@/data/tools';
-import { TechniqueToggle } from './TechniqueToggle';
+import { TechniqueRow } from './TechniqueRow';
 import { useKitchen } from '@/context/KitchenContext';
 
 // Group tools by category for display
@@ -18,23 +18,6 @@ const categoryLabels: Record<string, string> = {
 export const TechniquesPanel: React.FC = () => {
   const { activeTechnique } = useKitchen();
   const techniqueRefs = useRef<Map<string, HTMLDivElement>>(new Map());
-  
-  // Track active techniques (all enabled by default)
-  const [activeTechniques, setActiveTechniques] = useState<Set<string>>(
-    new Set(tools.map(t => t.id))
-  );
-  
-  const toggleTechnique = (id: string, active: boolean) => {
-    setActiveTechniques(prev => {
-      const next = new Set(prev);
-      if (active) {
-        next.add(id);
-      } else {
-        next.delete(id);
-      }
-      return next;
-    });
-  };
   
   // Scroll to active technique when it changes
   useEffect(() => {
@@ -62,7 +45,7 @@ export const TechniquesPanel: React.FC = () => {
       <div className="mb-3 flex-shrink-0">
         <h2 className="font-bold text-lg">Cooking Methods</h2>
         <p className="text-xs text-muted-foreground">
-          Choose which methods the kitchen can use.
+          The chefs choose methods. Follow what they use here.
         </p>
       </div>
       
@@ -89,11 +72,9 @@ export const TechniquesPanel: React.FC = () => {
                           if (el) techniqueRefs.current.set(tool.id, el);
                         }}
                       >
-                        <TechniqueToggle
+                        <TechniqueRow
                           tool={tool}
-                          isActive={activeTechniques.has(tool.id)}
                           isCurrentlyUsed={isCurrentlyActive}
-                          onToggle={(active) => toggleTechnique(tool.id, active)}
                         />
                       </div>
                     );

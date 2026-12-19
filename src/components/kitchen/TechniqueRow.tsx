@@ -1,5 +1,4 @@
 import React from 'react';
-import { Switch } from '@/components/ui/switch';
 import { TechniqueIllustration } from './TechniqueIllustration';
 
 interface Tool {
@@ -8,25 +7,21 @@ interface Tool {
   name: string;
 }
 
-interface TechniqueToggleProps {
+interface TechniqueRowProps {
   tool: Tool;
-  isActive?: boolean;
   isCurrentlyUsed?: boolean;
-  onToggle?: (active: boolean) => void;
 }
 
-export const TechniqueToggle: React.FC<TechniqueToggleProps> = ({ 
+export const TechniqueRow: React.FC<TechniqueRowProps> = ({ 
   tool, 
-  isActive = true,
-  isCurrentlyUsed = false,
-  onToggle 
+  isCurrentlyUsed = false
 }) => {
   return (
     <div 
-      className={`flex items-center justify-between py-2 px-3 rounded-lg transition-all duration-300 group ${
+      className={`flex items-center py-2 px-3 rounded-lg transition-all duration-300 ${
         isCurrentlyUsed 
           ? 'bg-gemini/20 ring-2 ring-gemini/50 scale-[1.02] shadow-md' 
-          : 'hover:bg-muted/50'
+          : ''
       }`}
     >
       <div className="flex items-center gap-2">
@@ -47,11 +42,6 @@ export const TechniqueToggle: React.FC<TechniqueToggleProps> = ({
           <span className="inline-flex h-2 w-2 rounded-full bg-gemini animate-pulse" />
         )}
       </div>
-      <Switch 
-        checked={isActive} 
-        onCheckedChange={onToggle}
-        className="scale-75 data-[state=checked]:bg-gemini"
-      />
     </div>
   );
 };

@@ -434,16 +434,6 @@
     color: hsl(0 70% 60%);
   }
 
-  /* Ingredient checkbox hover effect */
-  .ingredient-row {
-    @apply transition-all duration-150;
-  }
-
-  .ingredient-row:hover {
-    @apply bg-muted/50 rounded-lg;
-    transform: translateX(2px);
-  }
-
   /* Agent card gradients */
   .agent-gradient-alchemist {
     background: hsl(var(--secondary));

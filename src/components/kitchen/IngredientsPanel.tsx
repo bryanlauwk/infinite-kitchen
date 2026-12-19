@@ -1,7 +1,6 @@
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { useKitchen } from '@/context/KitchenContext';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -21,23 +20,10 @@ type IngredientFilter = 'all' | 'featured' | 'base' | 'discovered';
 
 export const IngredientsPanel: React.FC = () => {
   const { inventory, activeIngredients } = useKitchen();
-  const [selectedIngredients, setSelectedIngredients] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState<IngredientFilter>('all');
   const ingredientRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const scrollAreaRef = useRef<HTMLDivElement>(null);
-  
-  const toggleIngredient = (id: string) => {
-    setSelectedIngredients(prev => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
-  };
   
   // Scroll to active ingredient when it changes
   useEffect(() => {
@@ -103,6 +89,9 @@ export const IngredientsPanel: React.FC = () => {
       <div className="mb-3 flex-shrink-0 space-y-3">
         <h2 className="font-bold text-lg">Pantry</h2>
         <p className="text-xs text-muted-foreground">
+          The chefs choose ingredients. Follow what they use here.
+        </p>
+        <p className="text-xs text-muted-foreground">
           {filteredInventory.length} of {inventory.length} ingredients
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_135px] lg:grid-cols-1 gap-2">
@@ -147,7 +136,6 @@ export const IngredientsPanel: React.FC = () => {
                 </h3>
                 <div className="space-y-0.5">
                   {ingredients.map((ingredient, index) => {
-                    const isSelected = selectedIngredients.has(ingredient.id);
                     const isActive = activeIngredients.includes(ingredient.id) || 
                                      activeIngredients.includes(ingredient.name.toLowerCase());
                     
@@ -160,34 +148,26 @@ export const IngredientsPanel: React.FC = () => {
                             ingredientRefs.current.set(ingredient.name.toLowerCase(), el);
                           }
                         }}
-                        className={`ingredient-row flex items-center gap-2 py-1.5 px-2 cursor-pointer rounded-lg transition-all duration-300 ${
+                        className={`flex items-center gap-2 py-1.5 px-2 rounded-lg transition-all duration-300 ${
                           isActive 
                             ? 'bg-gemini/20 ring-2 ring-gemini/50 scale-[1.02] shadow-md' 
                             : ''
                         }`}
-                        onClick={() => toggleIngredient(ingredient.id)}
                       >
-                        <Checkbox 
-                          id={`ing-${ingredient.id}-${index}`}
-                          checked={isSelected}
-                          className="rounded border-muted-foreground/30 data-[state=checked]:bg-gemini data-[state=checked]:border-gemini"
-                          onCheckedChange={() => toggleIngredient(ingredient.id)}
-                        />
                         <div className={`transition-transform duration-300 ${isActive ? 'scale-110' : ''}`}>
                           <IngredientIllustration
                             ingredientName={ingredient.name}
                           />
                         </div>
-                        <label 
-                          htmlFor={`ing-${ingredient.id}-${index}`}
-                          className={`text-sm cursor-pointer flex-1 truncate transition-all duration-300 ${
+                        <span
+                          className={`text-sm flex-1 truncate transition-all duration-300 ${
                             isActive ? 'font-semibold' : ''
                           }`}
                         >
                           <span className={isDiscovered ? 'text-gemini' : isActive ? 'text-gemini' : ''}>
                             {ingredient.name}
                           </span>
-                        </label>
+                        </span>
                         {isFeaturedIngredient(ingredient.id) && (
                           <Badge variant="outline" className="h-5 flex-shrink-0 rounded px-1.5 text-[9px] uppercase tracking-wide text-processing border-processing/40">
                             this week
