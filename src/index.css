@@ -85,15 +85,6 @@
 
     --radius: 0.125rem;
 
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 330 5% 20%;
-    --sidebar-primary: 335 68% 55%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 335 38% 96%;
-    --sidebar-accent-foreground: 330 5% 15%;
-    --sidebar-border: 330 12% 86%;
-    --sidebar-ring: 335 68% 55%;
-
     /* Checkered pattern */
     --checker-light: 40 20% 94%;
     --checker-dark: 40 20% 88%;
@@ -161,15 +152,6 @@
     --border: 30 10% 22%;
     --input: 30 10% 22%;
     --ring: 217 91% 60%;
-
-    --sidebar-background: 30 10% 10%;
-    --sidebar-foreground: 40 20% 96%;
-    --sidebar-primary: 217 76% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 30 10% 16%;
-    --sidebar-accent-foreground: 40 20% 96%;
-    --sidebar-border: 30 10% 16%;
-    --sidebar-ring: 217 91% 60%;
 
     --checker-light: 30 10% 14%;
     --checker-dark: 30 10% 10%;
