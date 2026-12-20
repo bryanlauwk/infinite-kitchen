@@ -70,7 +70,7 @@ export const OrderQueue: React.FC<OrderQueueProps> = ({ onStartOrder, isCooking 
   }, {} as Record<OrderDifficulty, typeof filteredOrders>);
   
   return (
-    <div className="border border-border rounded-2xl p-4 bg-card card-elevated flex flex-col" style={{ maxHeight: '600px' }}>
+    <div className="border border-border rounded-2xl p-4 bg-card card-elevated flex flex-col" style={{ height: '600px' }}>
       {/* Header with Filter and Audio Log button */}
       <div className="flex flex-col gap-3 mb-4 flex-shrink-0">
         <div className="flex-1">

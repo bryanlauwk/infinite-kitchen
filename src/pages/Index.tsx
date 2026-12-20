@@ -34,16 +34,16 @@ const KitchenContent: React.FC = () => {
       {/* Main Three-Column Layout */}
       <div className="px-3 py-4 sm:px-6">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_1fr_280px] lg:min-h-[600px]">
-          {/* Left Column - Ingredients */}
-          <div className="h-[420px] lg:h-[600px]">
-            <IngredientsPanel />
-          </div>
-          
-          {/* Center Column - Orders */}
+          {/* Orders come first in stacked layouts and in keyboard reading order. */}
           <OrderQueue 
             onStartOrder={handleStartOrder} 
             isCooking={isCooking} 
           />
+
+          {/* Left Column - Ingredients on desktop */}
+          <div className="h-[420px] lg:order-first lg:h-[600px]">
+            <IngredientsPanel />
+          </div>
           
           {/* Right Column - Techniques */}
           <div className="h-[420px] lg:h-[600px]">
