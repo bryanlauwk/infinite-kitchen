@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useKitchen } from '@/context/KitchenContext';
 import { OrderCard } from './OrderCard';
+import { ActiveOrderProgress } from './ActiveOrderProgress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { OrderDifficulty } from '@/lib/types';
 import { Input } from '@/components/ui/input';
@@ -31,7 +32,7 @@ const difficultyLabels: Record<OrderDifficulty, string> = {
 };
 
 export const OrderQueue: React.FC<OrderQueueProps> = ({ onStartOrder, isCooking }) => {
-  const { orders } = useKitchen();
+  const { orders, cookingState, cookingProgress } = useKitchen();
   const [selectedDifficulty, setSelectedDifficulty] = useState<OrderDifficulty | 'all'>('all');
   const [dishFilter, setDishFilter] = useState<'all' | 'featured'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -120,6 +121,10 @@ export const OrderQueue: React.FC<OrderQueueProps> = ({ onStartOrder, isCooking 
         </div>
       </div>
       
+      {cookingState.isActive && cookingState.currentOrder && cookingProgress && (
+        <ActiveOrderProgress order={cookingState.currentOrder} progress={cookingProgress} />
+      )}
+
       <ScrollArea className="flex-1 min-h-0" style={{ contain: 'strict' }}>
         <div className="space-y-6 pr-2" style={{ contain: 'layout style' }}>
           {selectedDifficulty === 'all' ? (

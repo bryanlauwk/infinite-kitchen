@@ -46,6 +46,7 @@ export function useCookingLoop() {
     cookingState,
     startOrder,
     setCookingActive,
+    setCookingProgress,
     addToInventory,
     addTimelineEvent,
     updateOrderStatus,
@@ -83,6 +84,7 @@ export function useCookingLoop() {
     clearConversation();
     startOrder(orderId);
     setCookingActive(true);
+    setCookingProgress({ step: 1, agent: 'chef', phase: 'planning', detail: 'Planning the first cooking step.' });
 
     // Initial conversation setup
     const conversationHistory: ConversationMessage[] = [];
@@ -100,6 +102,7 @@ export function useCookingLoop() {
       // Main cooking loop
       while (!abortRef.current && iterations < MAX_ITERATIONS) {
         iterations++;
+        setCookingProgress({ step: iterations, agent: 'chef', phase: 'planning', detail: 'Choosing the next ingredients and cooking method.' });
 
         // 1. Call Cooking Agent with retry
         setAgentStatus('chef', 'thinking');
@@ -243,6 +246,7 @@ export function useCookingLoop() {
         });
 
         setAgentStatus('chef', 'acting');
+        setCookingProgress({ step: iterations, agent: 'chef', phase: 'cooking', detail: actionName === 'serve' ? 'Plating the dish.' : `Preparing to ${actionName.replace(/_/g, ' ')}.` });
         setAgentThinking('chef', `${actionName}(${ingredientIds.join(', ')})`);
         
         // Set active technique and ingredients for UI feedback
@@ -308,12 +312,20 @@ export function useCookingLoop() {
           }
         }
 
+        setCookingProgress({
+          step: iterations,
+          agent: 'sous',
+          phase: 'cooking',
+          detail: `${actionName.replace(/_/g, ' ')}: ${usedIngredients.map(ingredient => ingredient.name).join(', ')}.`,
+        });
+
         const alchemyResult = await callWithRetry(() => 
           callAlchemyAgent(actionName, usedIngredients)
         );
 
         setAgentStatus('sous', 'acting');
         setAgentThinking('sous', alchemyResult.description);
+        setCookingProgress({ step: iterations, agent: 'sous', phase: 'cooking', detail: alchemyResult.description });
 
         // Create new ingredient from alchemy result
         const newIngredient: Ingredient = {
@@ -394,6 +406,7 @@ export function useCookingLoop() {
 
       // 3. Call Judge Agent
       if (servedDishName) {
+        setCookingProgress({ step: iterations, agent: 'expeditor', phase: 'checking', detail: 'Checking the finished dish against the order.' });
         setAgentStatus('expeditor', 'thinking');
         setAgentThinking('expeditor', 'Evaluating the dish...');
 
@@ -477,6 +490,7 @@ export function useCookingLoop() {
       
       // Reset all states
       setCookingActive(false);
+      setCookingProgress(null);
       setAgentStatus('chef', 'idle');
       setAgentStatus('sous', 'idle');
       setAgentStatus('expeditor', 'idle');
@@ -489,6 +503,7 @@ export function useCookingLoop() {
     inventory,
     startOrder,
     setCookingActive,
+    setCookingProgress,
     addToInventory,
     addTimelineEvent,
     updateOrderStatus,

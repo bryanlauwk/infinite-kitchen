@@ -150,6 +150,13 @@ export interface CookingState {
   conversationHistory: ConversationMessage[];
 }
 
+export interface CookingProgress {
+  step: number;
+  agent: AgentType;
+  phase: 'planning' | 'cooking' | 'checking';
+  detail: string;
+}
+
 export interface ConversationMessage {
   role: 'user' | 'assistant' | 'system' | 'function';
   content: string;

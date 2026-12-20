@@ -4,6 +4,7 @@ import {
   Order, 
   TimelineEvent, 
   CookingState, 
+  CookingProgress,
   ConversationMessage,
   CustomerReview
 } from '@/lib/types';
@@ -34,6 +35,8 @@ interface KitchenContextType {
   
   // Cooking state
   cookingState: CookingState;
+  cookingProgress: CookingProgress | null;
+  setCookingProgress: (progress: CookingProgress | null) => void;
   setCookingActive: (active: boolean) => void;
   setCurrentOrder: (order: Order | null) => void;
   addConversationMessage: (message: ConversationMessage) => void;
@@ -115,6 +118,7 @@ export const KitchenProvider: React.FC<KitchenProviderProps> = ({ children }) =>
   );
   const [orders, setOrders] = useState<Order[]>(savedProgress?.orders?.length ? savedProgress.orders : initialOrders);
   const [timeline, setTimeline] = useState<TimelineEvent[]>([]);
+  const [cookingProgress, setCookingProgress] = useState<CookingProgress | null>(null);
   const [cookingState, setCookingState] = useState<CookingState>({
     isActive: false,
     currentOrder: null,
@@ -149,6 +153,7 @@ export const KitchenProvider: React.FC<KitchenProviderProps> = ({ children }) =>
     setInventory([...baseIngredients]);
     setOrders(initialOrders);
     setTimeline([]);
+    setCookingProgress(null);
     setCookingState({
       isActive: false,
       currentOrder: null,
@@ -327,6 +332,8 @@ export const KitchenProvider: React.FC<KitchenProviderProps> = ({ children }) =>
     addTimelineEvent,
     clearTimeline,
     cookingState,
+    cookingProgress,
+    setCookingProgress,
     setCookingActive,
     setCurrentOrder,
     addConversationMessage,
