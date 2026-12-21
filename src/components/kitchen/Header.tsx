@@ -45,9 +45,6 @@ export const Header: React.FC = () => {
           <h1 className="text-3xl md:text-4xl font-black text-foreground">
             INFINITE KITCHEN
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Explore dishes, ingredients and cooking methods
-          </p>
         </div>
 
         <div className="flex items-center gap-2 self-start">

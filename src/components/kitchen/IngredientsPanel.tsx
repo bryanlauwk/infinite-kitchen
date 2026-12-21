@@ -9,7 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
 import { categoryToGroup, groupLabels, groupOrder } from '@/lib/ingredientGroups';
 import { Ingredient, IngredientGroup } from '@/lib/types';
 import { IngredientIllustration } from './IngredientIllustration';
@@ -79,20 +78,12 @@ export const IngredientsPanel: React.FC = () => {
     return groups;
   }, [filteredInventory]);
 
-  const featuredCount = useMemo(
-    () => inventory.filter(ingredient => isFeaturedIngredient(ingredient.id)).length,
-    [inventory]
-  );
-  
   return (
     <div className="border border-border rounded-2xl p-4 bg-card card-elevated h-full flex flex-col">
       <div className="mb-3 flex-shrink-0 space-y-3">
         <h2 className="font-bold text-lg">Pantry</h2>
         <p className="text-xs text-muted-foreground">
           The chefs choose ingredients. Follow what they use here.
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {filteredInventory.length} of {inventory.length} ingredients
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_135px] lg:grid-cols-1 gap-2">
           <div className="relative">
@@ -110,8 +101,8 @@ export const IngredientsPanel: React.FC = () => {
               <SelectValue placeholder="Filter" />
             </SelectTrigger>
             <SelectContent className="bg-popover border border-border z-50">
-              <SelectItem value="all">All ({inventory.length})</SelectItem>
-              <SelectItem value="featured">This Week ({featuredCount})</SelectItem>
+              <SelectItem value="all">All ingredients</SelectItem>
+              <SelectItem value="featured">This Week</SelectItem>
               <SelectItem value="base">Standard ingredients</SelectItem>
               <SelectItem value="discovered">New ingredients</SelectItem>
             </SelectContent>
@@ -132,7 +123,7 @@ export const IngredientsPanel: React.FC = () => {
                 <h3 className={`text-[10px] font-semibold uppercase tracking-widest mb-2 px-2 ${
                   isDiscovered ? 'text-gemini' : 'text-muted-foreground'
                 }`}>
-                  {isDiscovered && '✨ '}{groupLabels[group]}
+                  {groupLabels[group]}
                 </h3>
                 <div className="space-y-0.5">
                   {ingredients.map((ingredient, index) => {
@@ -168,11 +159,6 @@ export const IngredientsPanel: React.FC = () => {
                             {ingredient.name}
                           </span>
                         </span>
-                        {isFeaturedIngredient(ingredient.id) && (
-                          <Badge variant="outline" className="h-5 flex-shrink-0 rounded px-1.5 text-[9px] uppercase tracking-wide text-processing border-processing/40">
-                            this week
-                          </Badge>
-                        )}
                         {isActive && (
                           <span className="inline-flex h-2 w-2 rounded-full bg-gemini animate-pulse" />
                         )}

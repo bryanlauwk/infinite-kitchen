@@ -1,31 +1,18 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useKitchen } from '@/context/KitchenContext';
 import { renderStars, getCustomerAvatarForDish } from '@/lib/reviewGenerator';
 import { cn } from '@/lib/utils';
 import { DishIllustration } from './DishIllustration';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { RotateCcw, Search, Share2, Sparkles, Trash2 } from 'lucide-react';
+import { RotateCcw, Share2, Sparkles, Trash2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { RecookDialog } from './RecookDialog';
 import { Order } from '@/lib/types';
-import { isFeaturedDish } from '@/data/featured';
-
-type ArchiveFilter = 'all' | 'verified' | 'rejected' | 'featured';
 
 export const DishesArchive: React.FC = () => {
   const { orders, recookOrder, resetProgress } = useKitchen();
   const [dialogOrder, setDialogOrder] = useState<Order | null>(null);
   const [isImprovement, setIsImprovement] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [archiveFilter, setArchiveFilter] = useState<ArchiveFilter>('all');
   const [highlightedDishId, setHighlightedDishId] = useState<string | null>(null);
   const dishRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   
@@ -33,30 +20,6 @@ export const DishesArchive: React.FC = () => {
   const completedDishes = orders.filter(
     order => order.status === 'served' || order.status === 'verified' || order.status === 'rejected'
   );
-
-  const filteredDishes = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLowerCase();
-
-    return completedDishes.filter(dish => {
-      const dishLabel = dish.servedDish || dish.dishName;
-      const matchesSearch = !normalizedQuery ||
-        dishLabel.toLowerCase().includes(normalizedQuery) ||
-        dish.dishName.toLowerCase().includes(normalizedQuery) ||
-        dish.id.toLowerCase().includes(normalizedQuery) ||
-        dish.status.toLowerCase().includes(normalizedQuery);
-
-      const matchesFilter =
-        archiveFilter === 'all' ||
-        dish.status === archiveFilter ||
-        (archiveFilter === 'featured' && isFeaturedDish(dish.id));
-
-      return matchesSearch && matchesFilter;
-    });
-  }, [archiveFilter, completedDishes, searchQuery]);
-
-  const verifiedCount = completedDishes.filter(dish => dish.status === 'verified').length;
-  const rejectedCount = completedDishes.filter(dish => dish.status === 'rejected').length;
-  const featuredCount = completedDishes.filter(dish => isFeaturedDish(dish.id)).length;
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -118,13 +81,8 @@ export const DishesArchive: React.FC = () => {
       <div className="border border-border rounded-lg bg-card overflow-hidden">
         {/* Header */}
         <div className="px-4 py-3 border-b border-border space-y-3">
-          <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-            <div>
-              <h2 className="font-bold text-lg">Dish History</h2>
-              <p className="text-xs text-muted-foreground">
-                Showing {filteredDishes.length} of {completedDishes.length} saved dishes.
-              </p>
-            </div>
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <h2 className="font-bold text-lg">Dish History</h2>
             <Button
               variant="ghost"
               size="sm"
@@ -135,37 +93,13 @@ export const DishesArchive: React.FC = () => {
               Clear history
             </Button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[1fr_170px] gap-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Search served dishes"
-                aria-label="Search served dishes"
-                className="h-9 rounded-lg pl-8 text-xs"
-              />
-            </div>
-            <Select value={archiveFilter} onValueChange={(value) => setArchiveFilter(value as ArchiveFilter)}>
-              <SelectTrigger className="h-9 rounded-lg text-xs">
-                <SelectValue placeholder="Filter archive" />
-              </SelectTrigger>
-              <SelectContent className="bg-popover border border-border z-50">
-                <SelectItem value="all">All ({completedDishes.length})</SelectItem>
-                <SelectItem value="verified">Approved ({verifiedCount})</SelectItem>
-                <SelectItem value="rejected">Try again ({rejectedCount})</SelectItem>
-                <SelectItem value="featured">This Week ({featuredCount})</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
         </div>
         
         {/* Dishes list */}
         <div className="divide-y divide-border">
-          {filteredDishes.map((dish, index) => {
+          {completedDishes.map((dish, index) => {
             const customerAvatar = dish.review ? getCustomerAvatarForDish(dish.id) : null;
             const isHighlighted = highlightedDishId === dish.id;
-            const isFeatured = isFeaturedDish(dish.id);
             
             return (
               <div 
@@ -192,11 +126,6 @@ export const DishesArchive: React.FC = () => {
                       <h3 className="font-bold text-sm leading-tight">
                         {dish.servedDish || dish.dishName}
                       </h3>
-                      {isFeatured && (
-                        <span className="rounded border border-processing/40 px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-processing">
-                          this week
-                        </span>
-                      )}
                     </div>
                     {dish.servedDish && dish.servedDish !== dish.dishName && (
                       <p className="text-xs text-muted-foreground mt-0.5">
@@ -300,11 +229,6 @@ export const DishesArchive: React.FC = () => {
             );
           })}
 
-          {filteredDishes.length === 0 && (
-            <div className="p-8 text-center text-sm text-muted-foreground">
-              No dishes found.
-            </div>
-          )}
         </div>
       </div>
 

@@ -11,54 +11,8 @@ interface OrderCardProps {
   isDisabled?: boolean;
 }
 
-const difficultyConfig = {
-  beginner: {
-    label: 'BEGINNER',
-    className: 'bg-beginner text-beginner-foreground',
-  },
-  easy: {
-    label: 'EASY',
-    className: 'bg-easy text-easy-foreground',
-  },
-  intermediate: {
-    label: 'MED',
-    className: 'bg-intermediate text-intermediate-foreground',
-  },
-  hard: {
-    label: 'HARD',
-    className: 'bg-hard text-hard-foreground',
-  },
-  expert: {
-    label: 'EXPERT',
-    className: 'bg-expert text-expert-foreground',
-  },
-  legendary: {
-    label: 'LEGEND',
-    className: 'bg-legendary text-legendary-foreground',
-  },
-};
-
-const getStatusText = (status: Order['status']): string => {
-  switch (status) {
-    case 'not_started':
-      return 'Ready';
-    case 'active':
-    case 'cooking':
-      return 'Cooking';
-    case 'served':
-      return 'Served';
-    case 'verified':
-      return 'Approved';
-    case 'rejected':
-      return 'Needs another try';
-    default:
-      return 'Ready';
-  }
-};
-
 export const OrderCard: React.FC<OrderCardProps> = ({ order, onStart, isDisabled }) => {
   const isActive = order.status === 'active' || order.status === 'cooking';
-  const config = difficultyConfig[order.difficulty];
   const isFeatured = isFeaturedDish(order.id);
   
   return (
@@ -69,14 +23,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onStart, isDisabled
       )}
       style={{ contain: 'layout style paint' }}
     >
-      {/* Difficulty Badge */}
-      <div className={cn(
-        "absolute top-2 left-2 z-10 text-[10px] font-bold px-2 py-0.5 rounded-full",
-        config.className
-      )}>
-        {config.label}
-      </div>
-      
       {/* Attempt indicator */}
       {order.recookCount && order.recookCount > 0 && (
         <div className="absolute top-2 right-2 z-10 text-[10px] text-muted-foreground bg-background/80 px-1.5 py-0.5 rounded">
@@ -91,24 +37,20 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onStart, isDisabled
       )}
       
       {/* Illustration Area */}
-      <div className="mt-5 mb-3">
+      <div className="mb-3">
         <DishIllustration 
           dishName={order.dishName} 
         />
       </div>
       
       {/* Dish Name */}
-      <h3 className="font-bold text-sm leading-tight text-center line-clamp-2 mb-1">
+      <h3 className={cn("font-bold text-sm leading-tight text-center line-clamp-2", isActive ? "mb-1" : "mb-3")}>
         {order.dishName}
       </h3>
       
-      {/* Status Text */}
-      <p className={cn(
-        "text-[10px] text-center mb-3",
-        isActive ? "text-processing font-medium" : "text-muted-foreground"
-      )}>
-        {getStatusText(order.status)}
-      </p>
+      {isActive && (
+        <p className="mb-3 text-center text-[10px] font-medium text-processing">Cooking</p>
+      )}
       
       {/* Action Button */}
       <div className="mt-auto">

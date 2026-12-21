@@ -1,4 +1,3 @@
 # Current tasks
-- [x] Put dish orders first on small screens while preserving desktop columns.
-- [x] Add a clear, collapsible three-step introduction.
-- [x] Check first-visit and returning-visit experiences on desktop, tablet, and phone.
+- [x] Remove redundant counters, badges, toggles and secondary filters from the kitchen page.
+- [x] Check the simplified page on desktop, tablet and phone, including a simulated cook.

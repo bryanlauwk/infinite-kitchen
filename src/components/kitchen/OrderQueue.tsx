@@ -12,7 +12,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { isFeaturedDish } from '@/data/featured';
 import { Search } from 'lucide-react';
 
 interface OrderQueueProps {
@@ -34,7 +33,6 @@ const difficultyLabels: Record<OrderDifficulty, string> = {
 export const OrderQueue: React.FC<OrderQueueProps> = ({ onStartOrder, isCooking }) => {
   const { orders, cookingState, cookingProgress } = useKitchen();
   const [selectedDifficulty, setSelectedDifficulty] = useState<OrderDifficulty | 'all'>('all');
-  const [dishFilter, setDishFilter] = useState<'all' | 'featured'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   
   // Filter to show only active/pending orders
@@ -42,25 +40,16 @@ export const OrderQueue: React.FC<OrderQueueProps> = ({ onStartOrder, isCooking 
     o.status === 'not_started' || o.status === 'active' || o.status === 'cooking'
   );
   
-  // Calculate counts per difficulty
-  const difficultyCounts = difficultyOrder.reduce((acc, difficulty) => {
-    acc[difficulty] = pendingOrders.filter(o => o.difficulty === difficulty).length;
-    return acc;
-  }, {} as Record<OrderDifficulty, number>);
-  
-  const featuredCount = pendingOrders.filter(order => isFeaturedDish(order.id)).length;
-
   // Apply filters
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredOrders = pendingOrders.filter(order => {
     const matchesDifficulty = selectedDifficulty === 'all' || order.difficulty === selectedDifficulty;
-    const matchesDishFilter = dishFilter === 'all' || isFeaturedDish(order.id);
     const matchesSearch = !normalizedQuery ||
       order.dishName.toLowerCase().includes(normalizedQuery) ||
       order.id.toLowerCase().includes(normalizedQuery) ||
       order.difficulty.toLowerCase().includes(normalizedQuery);
 
-    return matchesDifficulty && matchesDishFilter && matchesSearch;
+    return matchesDifficulty && matchesSearch;
   });
   
   // Group filtered orders by difficulty (for 'all' view)
@@ -71,15 +60,9 @@ export const OrderQueue: React.FC<OrderQueueProps> = ({ onStartOrder, isCooking 
   
   return (
     <div className="border border-border rounded-2xl p-4 bg-card card-elevated flex flex-col" style={{ height: '600px' }}>
-      {/* Header with Filter and Audio Log button */}
       <div className="flex flex-col gap-3 mb-4 flex-shrink-0">
-        <div className="flex-1">
-          <h2 className="font-bold text-lg">Dish Orders</h2>
-          <p className="text-xs text-muted-foreground">
-            Showing {filteredOrders.length} of {pendingOrders.length} dishes
-          </p>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px_145px] gap-2">
+        <h2 className="font-bold text-lg">Dish Orders</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_150px] gap-2">
           <div className="relative">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -90,30 +73,18 @@ export const OrderQueue: React.FC<OrderQueueProps> = ({ onStartOrder, isCooking 
               className="h-8 rounded-xl pl-8 text-xs"
             />
           </div>
-          <Select
-            value={dishFilter}
-            onValueChange={(value) => setDishFilter(value as 'all' | 'featured')}
-          >
-            <SelectTrigger className="h-8 text-xs rounded-xl">
-              <SelectValue placeholder="Collection" />
-            </SelectTrigger>
-            <SelectContent className="bg-popover border border-border z-50">
-              <SelectItem value="all">All ({pendingOrders.length})</SelectItem>
-              <SelectItem value="featured">This Week ({featuredCount})</SelectItem>
-            </SelectContent>
-          </Select>
           <Select 
             value={selectedDifficulty} 
             onValueChange={(value) => setSelectedDifficulty(value as OrderDifficulty | 'all')}
           >
-            <SelectTrigger className="w-[140px] h-8 text-xs rounded-xl">
-              <SelectValue placeholder="Filter" />
+            <SelectTrigger className="h-8 text-xs rounded-xl" aria-label="Filter by level">
+              <SelectValue placeholder="Level" />
             </SelectTrigger>
             <SelectContent className="bg-popover border border-border z-50">
-              <SelectItem value="all">All Dishes ({pendingOrders.length})</SelectItem>
+              <SelectItem value="all">All levels</SelectItem>
               {difficultyOrder.map(difficulty => (
                 <SelectItem key={difficulty} value={difficulty}>
-                  {difficultyLabels[difficulty]} ({difficultyCounts[difficulty]})
+                  {difficultyLabels[difficulty]}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -139,7 +110,7 @@ export const OrderQueue: React.FC<OrderQueueProps> = ({ onStartOrder, isCooking 
                     <span className="w-2 h-2 rounded-full" style={{
                       backgroundColor: `hsl(var(--${difficulty}))`
                     }} />
-                    {difficultyLabels[difficulty]} ({difficultyOrders.length})
+                    {difficultyLabels[difficulty]}
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                     {difficultyOrders.map(order => (
