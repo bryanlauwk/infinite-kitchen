@@ -5,6 +5,7 @@ import { ActiveOrderProgress } from './ActiveOrderProgress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { OrderDifficulty } from '@/lib/types';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import {
   Select,
   SelectContent,
@@ -145,8 +146,20 @@ export const OrderQueue: React.FC<OrderQueueProps> = ({ onStartOrder, isCooking 
             </div>
           )}
           {pendingOrders.length > 0 && filteredOrders.length === 0 && (
-            <div className="text-center py-8 text-muted-foreground text-sm italic">
-              No dishes match those filters.
+            <div className="text-center py-8 text-muted-foreground text-sm">
+              <p className="italic">No dishes match those filters.</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-3 text-xs"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedDifficulty('all');
+                }}
+              >
+                Clear filters
+              </Button>
             </div>
           )}
         </div>
