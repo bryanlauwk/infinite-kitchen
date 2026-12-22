@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { readJsonBody, requireString, requireArray, guardResponse, GuardError } from "../_shared/guard.ts";
 import { enforceRateLimit, rateLimitResponse } from "../_shared/ratelimit.ts";
+import { normalizeHistory } from "./messages.ts";
 
 const HOUR = 3600;
 
@@ -517,11 +518,8 @@ For simple dishes, the served dish name MUST match or closely resemble the order
     const hasHistory = conversationHistory && conversationHistory.length > 0;
     const messages = [
       { role: "system", content: systemPrompt },
-      ...(hasHistory ? conversationHistory.map((m: { role: string; content: string; name?: string }) => ({
-        role: m.role,
-        content: m.content,
-        ...(m.name && { name: m.name })
-      })) : []),
+      ...normalizeHistory([
+      ...conversationHistory,
       // Only add user prompt if this is the first call or to continue
       { 
         role: "user", 
@@ -529,6 +527,7 @@ For simple dishes, the served dish name MUST match or closely resemble the order
           ? "Continue cooking. What's your next step based on the results so far? You MUST call a cooking function." 
           : `Please cook: ${order.dishName}. Plan and execute step by step. Call a cooking function now.`
       }
+      ]),
     ];
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {

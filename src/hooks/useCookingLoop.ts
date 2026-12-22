@@ -381,14 +381,12 @@ export function useCookingLoop() {
 
         // Update conversation with function result - both React state and local array
         addConversationMessage({
-          role: 'function',
-          name: actionName,
-          content: `Result: ${alchemyResult.emoji} ${alchemyResult.resultName} - ${alchemyResult.description}. New ingredient ID: ${alchemyResult.resultId}`,
+          role: 'user',
+          content: `Result of ${actionName}: ${alchemyResult.emoji} ${alchemyResult.resultName} - ${alchemyResult.description}. New ingredient ID: ${alchemyResult.resultId}`,
         });
         conversationHistory.push({
-          role: 'function',
-          name: actionName,
-          content: `Result: ${alchemyResult.emoji} ${alchemyResult.resultName} - ${alchemyResult.description}. New ingredient ID: ${alchemyResult.resultId}`,
+          role: 'user',
+          content: `Result of ${actionName}: ${alchemyResult.emoji} ${alchemyResult.resultName} - ${alchemyResult.description}. New ingredient ID: ${alchemyResult.resultId}`,
         });
 
         // Reset agent states for next iteration

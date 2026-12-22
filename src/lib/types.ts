@@ -158,9 +158,8 @@ export interface CookingProgress {
 }
 
 export interface ConversationMessage {
-  role: 'user' | 'assistant' | 'system' | 'function';
+  role: 'user' | 'assistant';
   content: string;
-  name?: string;
 }
 
 // API Payloads

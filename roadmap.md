@@ -1,3 +1,4 @@
 # Current tasks
-- [x] Remove redundant counters, badges, toggles and secondary filters from the kitchen page.
-- [x] Check the simplified page on desktop, tablet and phone, including a simulated cook.
+- [x] Normalize cooking history and stop sending obsolete function-role messages.
+- [x] Run regression tests and deploy the cooking function.
+- [x] Verify a real cooking session and inspect the function logs.
